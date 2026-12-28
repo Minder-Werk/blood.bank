@@ -698,11 +698,123 @@ SELECT 'Blood'||upper(substr(verb,1,1))||substr(verb,2)||upper(substr(noun,1,1))
        'function',NULL,verb||' '||noun,'generated','blood_'||verb||'_'||noun
 FROM pairs;
 DROP TABLE pairs;
+-- Figurative readings take priority over mechanical combinations.
+INSERT INTO names(name,dutch,purpose,symbol,scope,origin)
+SELECT label,nl,meaning,id,'function','pool' FROM (
+  SELECT column1 label,column2 nl,column3 meaning,column4 id FROM (VALUES
+('BloodDraw','bloed afnemen','take a sample from a queue','blood_draw'),
+('BloodClot','stollen','coalesce pending writes','blood_clot'),
+('BloodThin','bloed verdunnen','reduce event density','blood_thin'),
+('BloodTransfusion','bloedtransfusie','transfer state between workers','blood_transfusion'),
+('BloodPulse','hartslag','report liveness','blood_pulse'),
+('BloodDrain','leeg laten lopen','finish queued work before shutdown','blood_drain'),
+('BloodSeal','afdichten','close an immutable record','blood_seal'),
+('BloodCrossmatch','kruisproef','compare producer and consumer types','blood_crossmatch'),
+('BloodFlow','doorstroming','forward accepted events','blood_flow'),
+('BloodPressureDrop','drukval','measure the decrease in queue depth','blood_pressure_drop'),
+('BloodPressureValve','overdrukventiel','shed excess load','blood_pressure_valve'),
+('BloodClotting','stolling','measure batching delay','blood_clotting'),
+('BloodLeukocyte','witte bloedcel','isolate an invalid message','blood_leukocyte'),
+('BloodPlatelet','bloedplaatje','patch a missing sequence number','blood_platelet'),
+('BloodMarrow','beenmerg','create a fresh cell pool','blood_marrow'),
+('BloodVein','ader','return results to the caller','blood_vein'),
+('BloodArtery','slagader','fan out work from the scheduler','blood_artery'),
+('BloodCapillary','haarvat','deliver one item to a leaf worker','blood_capillary'),
+('BloodOxygen','zuurstof','read the remaining execution budget','blood_oxygen'),
+('BloodMatch','bloedmatch','find a compatible donor','blood_match'),
+('BloodLineage','afstamming','walk a chain of parent revisions','blood_lineage'),
+('BloodDonor','donor','select a source of reusable state','blood_donor'),
+('BloodRecipient','ontvanger','choose a target for state transfer','blood_recipient'),
+('BloodReject','afstoten','reject an incompatible payload','blood_reject'),
+('BloodCulture','bloedkweek','grow test cases from a seed','blood_culture'),
+('BloodSmear','bloeduitstrijkje','flatten a sample into rows','blood_smear'),
+('BloodSlide','preparaat','return a small inspection window','blood_slide'),
+('BloodSpin','centrifugeren','separate records by density','blood_spin'),
+('BloodSerum','serum','return filtered output','blood_serum'),
+('BloodTraceback','spoor terug','walk a failure back to its source','blood_traceback'),
+('BloodRush','bloedgang','prioritize a short burst of work','blood_rush'),
+('BloodForm','bloedvorm','detect peak performance','blood_form'),
+('BloodBoiling','kokend bloed','detect sustained overload','blood_boiling'),
+('BloodFreeze','bloed stolt','freeze a snapshot','blood_freeze'),
+('BloodThaw','ontdooien','resume from a frozen snapshot','blood_thaw'),
+('BloodVial','buisje','wrap a sample with metadata','blood_vial'),
+('BloodScent','bloed ruiken','rank likely origins of an anomaly','blood_scent'),
+('BloodClotTime','stollingstijd','time until a batch closes','blood_clot_time'),
+('BloodBleed','bloeden','release one buffered item','blood_bleed'),
+('BloodStopBleeding','bloeding stelpen','stop a leaking producer','blood_stop_bleeding'),
+('BloodDrawFirst','eerste bloed','take the first valid result','blood_draw_first'),
+('BloodFreshen','vers bloed','replace stale samples','blood_freshen'),
+('BloodTypeCast','type omzetten','convert a compatible value','blood_type_cast'),
+('BloodLineBreak','breuk in de bloedlijn','detect missing parent revisions','blood_line_break'),
+('BloodWorkload','werklast','count pending jobs','blood_workload'),
+('BloodBankRun','stormloop op de bank','detect simultaneous cache withdrawals','blood_bank_run'),
+('BloodBankBalance','banksaldo','measure available capacity','blood_bank_balance'),
+('BloodBankDeposit','storten','store a reusable sample','blood_bank_deposit'),
+('BloodBankWithdraw','opnemen','claim a stored sample','blood_bank_withdraw'),
+('BloodBrainBarrier','bloed-hersenbarrière','filter inputs before inference','blood_brain_barrier'),
+('BloodBrainStem','hersenstam','run the minimal event loop','blood_brain_stem'),
+('BloodTypeError','verkeerde bloedgroep','describe a compatibility failure','blood_type_error'),
+('BloodStreamline','stroomlijnen','remove redundant stream stages','blood_streamline'),
+('BloodCount','bloedtelling','count active cells','blood_count'),
+('BloodCellDivision','celdeling','split an execution unit','blood_cell_division'),
+('BloodCellDeath','celdood','retire a worker','blood_cell_death'),
+('BloodScar','litteken','mark a recovered fault','blood_scar'),
+('BloodStitch','hechten','rejoin adjacent segments','blood_stitch'),
+('BloodWound','wond','locate a gap in a sequence','blood_wound'),
+('BloodGraft','transplantaat','attach a compatible subtree','blood_graft'),
+('BloodCoagulate','samenklonteren','group adjacent events','blood_coagulate'),
+('BloodDilute','verdunnen','reduce a signal weight','blood_dilute'),
+('BloodConcentrate','concentreren','retain high confidence items','blood_concentrate'),
+('BloodPulseWidth','pulsbreedte','measure active time per cycle','blood_pulse_width'),
+('BloodPulseGap','gemiste hartslag','measure time since last heartbeat','blood_pulse_gap'),
+('BloodPulseRate','polsslag','count heartbeats per interval','blood_pulse_rate'),
+('BloodPulseCheck','pols voelen','test worker responsiveness','blood_pulse_check'),
+('BloodHeartbeat','hartslag','emit a periodic health event','blood_heartbeat'),
+('BloodReflow','doorbloeding herstellen','resume a drained stream','blood_reflow'),
+('BloodBackflow','terugstroming','detect reversed event order','blood_backflow'),
+('BloodBypass','omleiding','route around a stalled worker','blood_bypass'),
+('BloodClog','verstopping','locate a blocked stage','blood_clog'),
+('BloodSlowBleed','langzaam bloedverlies','detect gradual resource loss','blood_slow_bleed'),
+('BloodLeakRate','leksnelheid','estimate lost bytes per interval','blood_leak_rate'),
+('BloodLifeline','levenslijn','retain a recovery reference','blood_lifeline'),
+('BloodLifeblood','levensbloed','identify the minimum viable dependencies','blood_lifeblood'),
+('BloodStemCell','stamcel','instantiate a worker from a template','blood_stem_cell'),
+('BloodWhiteCell','witte bloedcel','flag an unexpected input','blood_white_cell'),
+('BloodRedCell','rode bloedcel','carry one unit of payload','blood_red_cell'),
+('BloodOxygenate','zuurstof toevoegen','replenish a work budget','blood_oxygenate'),
+('BloodPressurePeak','piekdruk','return the maximum queue depth','blood_pressure_peak'),
+('BloodPressureFloor','onderdruk','return the minimum queue depth','blood_pressure_floor'),
+('BloodPressureTrend','drukverloop','estimate queue growth','blood_pressure_trend'),
+('BloodPulseTrain','pulstrein','produce a deterministic tick sequence','blood_pulse_train'),
+('BloodClotBreaker','stolsel oplossen','split an oversized batch','blood_clot_breaker'),
+('BloodDrawLast','laatste druppel','take the final buffered sample','blood_draw_last'),
+('BloodLastDrop','laatste druppel','detect an exhausted budget','blood_last_drop'),
+('BloodDropCount','druppels tellen','count discarded events','blood_drop_count'),
+('BloodDropRate','druppelsnelheid','estimate the discard rate','blood_drop_rate'),
+('BloodTypeMatch','passende bloedgroep','compare declared types','blood_type_match'),
+('BloodTypeMismatch','onverenigbaar bloed','explain a type mismatch','blood_type_mismatch'),
+('BloodLineMerge','bloedlijnen verenigen','combine ancestry records','blood_line_merge'),
+('BloodLineSplit','bloedlijn splitsen','record a fork','blood_line_split'),
+('BloodLineRoot','stamvader','find the earliest ancestor','blood_line_root'),
+('BloodLineDepth','generaties','count parent hops','blood_line_depth'),
+('BloodLineFork','zijtak','create a child revision','blood_line_fork'),
+('BloodTraceOrigin','oorsprong opsporen','resolve the source event','blood_trace_origin'),
+('BloodTracePath','bloedspoor volgen','list visited nodes','blood_trace_path'),
+('BloodTraceGap','onderbroken spoor','detect missing spans','blood_trace_gap'),
+('BloodTraceJoin','sporen verbinden','join spans by correlation id','blood_trace_join'))
+) WHERE true
+ON CONFLICT(name) DO UPDATE SET dutch=excluded.dutch,purpose=excluded.purpose,origin='pool'
+WHERE names.scope='function' AND names.origin!='selection';
 CREATE VIEW fabric AS SELECT * FROM names WHERE scope IN ('project','registry','fabric');
 CREATE VIEW functions AS SELECT * FROM names WHERE scope='function';
 CREATE TABLE bindings (
  symbol TEXT PRIMARY KEY NOT NULL COLLATE NOCASE REFERENCES names(symbol),
- qualified_name TEXT UNIQUE NOT NULL CHECK(length(trim(qualified_name))>0)
+ qualified_name TEXT UNIQUE NOT NULL CHECK(
+   qualified_name GLOB 'blood.[a-z]*.'||symbol AND
+   qualified_name NOT GLOB '*[^a-z0-9._]*' AND
+   instr(substr(qualified_name,7,length(qualified_name)-7-length(symbol)),'.')=0 AND
+   instr(substr(qualified_name,7,length(qualified_name)-7-length(symbol)),'_')=0
+ )
 );
 CREATE VIEW available AS SELECT * FROM functions WHERE symbol NOT IN (SELECT symbol FROM bindings);
 COMMIT;
