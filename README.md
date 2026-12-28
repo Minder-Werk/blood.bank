@@ -1,39 +1,60 @@
 # blood.bank
 
-A name registry for [blood.work](https://github.com/Minder-Werk/blood.work) and functions written in Blood. Search by Dutch wordplay, English meaning or candidate symbol.
+An English vocabulary and local function registry for [blood.work](https://github.com/Minder-Werk/blood.work). Look for reusable work before reserving a new name.
+
+## Start
+
+Python 3.9+ with SQLite 3.24+. No external dependencies.
 
 ```sh
-python3 bank.py bloedgang
-python3 bank.py --ready heartbeat
-python3 bank.py --scope fabric
-python3 bank.py --build names.sqlite
 python3 test_bank.py
+python3 bank.py --scope fabric
+python3 bank.py --ready heartbeat
+python3 bank.py --build names.sqlite
+python3 bank.py --db names.sqlite --serve
 ```
 
-Python 3.9+ with SQLite 3.24+ is sufficient. The [seed](bank.sql) also works directly with SQLite on a fresh database. The database is local. The CLI refuses to overwrite an existing file.
+The last command reads one JSON object per line and writes one reply per line. Multiple local processes may use the same file. Each reply has either `ok` and `result`, or `ok: false` and `error`.
 
-| Dutch cue | Function candidate | Proposed operation |
+## Agent workflow
+
+1. Use `lookup` to find existing claims and registrations by purpose, path or signature. Reuse an existing function if its contract fits.
+2. Use `search` to find vocabulary by meaning or name. These are suggestions. Check the actual package and standard library before implementing.
+3. Claim one qualified path with a short description of the behavior. Keep the receipt private.
+4. Renew during work, release abandoned work or register the signature and source after verification. Include an immutable source revision where possible.
+
+```jsonl
+{"op":"lookup","query":"heartbeat"}
+{"op":"search","query":"heartbeat"}
+{"op":"claim","path":"blood.trace.pulse_gap","agent":"worker-a","description":"Measure milliseconds since the last heartbeat.","ttl":1800}
+{"op":"status","path":"blood.trace.pulse_gap"}
+{"op":"register","path":"blood.trace.pulse_gap","agent":"worker-a","receipt":"REPLACE_WITH_CLAIM_RECEIPT","signature":"pub fn pulse_gap() -> u64","source":"example/src/trace.blood#pulse_gap"}
+{"op":"history","path":"blood.trace.pulse_gap"}
+```
+
+The source and signature above are illustrative. Renew and release take the same path, agent and receipt as registration. Renew accepts a fresh TTL of 1 to 86,400 seconds. The default is 1,800 seconds. Expiry frees the path even before another writer arrives. Registration is permanent in this prototype. The history view keeps one row per claim, including expired and released attempts. It does not record individual renewals.
+
+## Names and scope
+
+The seed has 2,992 entries. Of the 2,973 function candidates, 2,428 have suggested uses and 545 are unassigned roots. Generated pairs need review. The fabric view contains only the original shortlist, the project and the registry.
+
+| Registry label | Proposed path | Meaning |
 | --- | --- | --- |
-| bloedgang | `blood_rush` | Prioritize a burst of work |
-| gemiste hartslag | `blood_pulse_gap` | Measure time since the last heartbeat |
-| bloedgroep | `blood_type_match` | Compare declared types |
-| bloedlijn | `blood_line_break` | Detect a missing parent revision |
-| bloedbank | `blood_bank_withdraw` | Claim a stored sample |
+| BloodPulseGap | `blood.trace.pulse_gap` | Measure time since the last heartbeat |
+| BloodClot | `blood.stream.clot` | Coalesce pending writes |
+| BloodLineBreak | `blood.trace.line_break` | Detect a missing parent revision |
+| BloodGetView | `blood.bank.get_view` | Borrow a matching value when present |
 
-## Reading the bank
+Catalog symbols are stable lookup keys. Use the vocabulary view's function_name for code. Repository dots are a project convention. For Blood code, follow `blood guide naming`, `blood guide language` and `blood guide packages`. Use snake_case, avoid repeating the namespace and respect ownership verbs. Use the compiler's lexicon lint and inspect real signatures with `blood map --sig`. The prototype covers lowercase module functions under blood.* and does not model type methods or overloads.
 
-The **fabric** view contains the project, registry and 14 shortlisted names. The **functions** view has 1,187 candidates. Of those, 642 have proposed uses including 540 generated verb and object pairs. The other 545 are vocabulary for further design. Dutch cues include invented compounds. Candidate names carry no implementation or release commitment.
+## Boundaries
 
-BloodCell and BloodValue are function candidates. BloodLeech and BloodFeud are undecided. Model names are separate. New function suggestions stay out of the fabric shortlist.
+This is a trusted local prototype. Agent labels are self-reported. Receipts protect API operations, while a process with file access can modify the database directly. Keep the database on a local disk, restrict access and never commit receipts or live data. There is no network listener, independent identity verification or cross-host coordination. A registration records a declaration. It does not prove that the source exists, compiles or passes tests.
 
-## Naming and allocation
+Version 2 changes the schema. Build a fresh file. Retain any v1 database and review its bindings before manually importing them with descriptions, signatures and source references. Building never overwrites a file. Separate databases do not coordinate claims.
 
-Use lowercase dotted repository names such as `blood.bank` and `blood.work`. Use lowercase snake_case for a function, with a verb when the operation needs one. A dot separates path components. The registry path is independent of compiler import resolution.
+## Evidence boundary
 
-```sql
-PRAGMA foreign_keys = ON;
-SELECT symbol, purpose FROM available WHERE purpose LIKE '%heartbeat%';
-INSERT INTO bindings VALUES ('blood_pulse_gap','blood.trace.blood_pulse_gap');
-```
+Every claim and registration returns `evidence: "unverified"`. Two descriptions can be identical. Paths are exclusive, behavior is not. A successful claim gives no guarantee about which concurrent agent wins.
 
-Enable foreign keys on every connection. A binding reserves one symbol in that database. Check shared assignments into the seed and update the tests to make them persistent across builds. Never commit your local database. A local allocation does not reserve anything in another checkout.
+For a reproducible contract, record the exact revision and toolchain, compiler-reported signature, ownership and effects, units, fixtures, seed and replay evidence. Keep sampled checks separate from proofs. Use Blood's existing verification tools. Never grant a passing verdict from an agent declaration alone.
