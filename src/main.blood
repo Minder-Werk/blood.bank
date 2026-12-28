@@ -1,0 +1,111 @@
+namespace bank
+
+priv fn add(mut index: Map<str,str>, key: str, hit: str) {
+    let old = index.get_cloned(key) ?? ""
+    if old.ends_with(" +") { return }
+    let next = if old.is_empty() { hit.clone() } else if old.len() + hit.len() > 150 { "${old} +" } else { "${old} ${hit}" }
+    index.insert(key.clone(), move next)
+}
+
+priv fn load(text: str) -> Map<str,str> {
+    let index = Map.new<str,str>()
+    for line in text.lines() {
+        let cols = line.split("\t")
+        if cols.len() < 7 { continue }
+        let path = cols[4]
+        let parts = path.split(".")
+        let name = parts[parts.len()-1]
+        let hit = "${cols[2]}:${cols[3]}"
+        add(mut index, path, hit)
+        if path != name { add(mut index, name, hit) }
+    }
+    index
+}
+
+priv fn find(index: Map<str,str>, key: str) -> str {
+    index.get_cloned(key) ?? "-"
+}
+
+priv fn pick(text: str, query: str, seed: u64) -> str {
+    let matches = Vec.new<str>()
+    if query != "*" && text.lines().contains(query) { return query.clone() }
+    for line in text.lines() {
+        if !line.is_empty() && (query == "*" || line.contains(query)) { matches.push(line.clone()) }
+    }
+    if matches.is_empty() { return "-" }
+    matches[seed % matches.len()].clone()
+}
+
+priv fn select_offset(value: str) -> u64 needs { std.sys.Random } fails { std.os.Errno, std.Overflow, std.Malformed } {
+    if value == "*" {
+        let bytes = std.sys.Random.bytes(4)?
+        return std.bytes.load_u32_le(bytes, 0).to_u64()
+    }
+    std.num.parse_u64(value)?
+}
+
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Env, std.sys.Random, std.sys.Stdio } fails { std.os.Errno, std.Overflow, std.sys.IoError, std.Malformed } {
+    let args = std.os.args()
+    let op = args.get_cloned(0) ?? ""
+    let query = args.get_cloned(1) ?? "*"
+    if op == "draw" || op == "ideas" || op == "names" {
+        let seed = select_offset(args.get_cloned(2) ?? "*")?
+        if op != "ideas" {
+            let term = if op == "names" { query.clone() } else { args.get_cloned(3) ?? "*" }
+            let offset = if op == "names" { seed } else { select_offset(args.get_cloned(4) ?? "*")? }
+            let name = pick(std.sys.Fs.read_text("pools/names.txt")?, term, offset)
+            std.sys.Stdio.write_out("${name}\n")?
+        }
+        if op != "names" {
+            let idea = pick(std.sys.Fs.read_text("pools/ideas.tsv")?, query, seed)
+            std.sys.Stdio.write_out("${idea}\n")?
+        }
+        return 0
+    }
+    if op != "find" && op != "serve" { return 2 }
+    let source = args.get_cloned(if op == "serve" { 1 } else { 2 }) ?? "registry/std.tsv"
+    let index = load(std.sys.Fs.read_text(source)?)
+    if op == "find" {
+        let hit = find(index, query)
+        std.sys.Stdio.write_out("${hit}\n")?
+        return 0
+    }
+    let buf = std.bytes.Bytes.new()
+    let line = std.bytes.Bytes.new()
+    loop {
+        buf.clear()
+        if std.sys.Stdio.read_in_max(mut buf, 4096)? == 0 { return 0 }
+        for b in buf.view_of() {
+            if b == 10 {
+                let key = line.view_of().to_str()?
+                let result = find(index, key.trim())
+                std.sys.Stdio.write_out("${result}\n")?
+                line.clear()
+            } else {
+                if line.len() >= 256 { return 2 }
+                line.push_byte(b)
+            }
+        }
+    }
+}
+
+test "independent rotation and no match" {
+    assert pick("a\nb\nc", "*", 4) == "b"
+    assert pick("cache\tfirst\ntrace\tsecond", "cache", 9) == "cache\tfirst"
+    assert pick("a\nb", "z", 0) == "-"
+}
+
+test "qualified lookup and ambiguous short name" {
+    let index = load("p\tr\ta\t1\tx.get\tpub\tf\np\tr\tb\t9\ty.get\tpub\tf")
+    assert find(index, "x.get") == "a:1"
+    assert find(index, "get") == "a:1 b:9"
+    assert find(index, "gone") == "-"
+}
+
+test "long hit list has an explicit truncation marker" {
+    let index = Map.new<str,str>()
+    for i in 0..60 { add(mut index, "get", "row:${i}") }
+    let out = find(index, "get")
+    assert out.ends_with(" +")
+    assert out.len() <= 152
+}

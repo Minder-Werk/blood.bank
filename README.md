@@ -1,5 +1,36 @@
 # blood.bank
 
+## Draw Blood
+
+Explore independent names and ideas or locate a declaration. The native CLI is written in Blood 0.0.26. It needs no Python, SQLite, model or server. Build and run from this directory with Blood and a compatible Clang installed.
+
+```sh
+blood check
+blood test --engine native
+blood build bank.main --release -o draw
+./draw draw
+./draw draw context 0 clot 0
+./draw ideas heartbeat 0
+./draw names pulse 1
+./draw find std.Map.get_view
+printf 'get_view\nswap_remove\n' | ./draw serve
+```
+
+**Draw** returns one candidate and one independent idea. There is no stored relation, reservation or usage log. The 2,888 [name candidates](pools/names.txt) are a snapshot of unused short names against the bundled index. The 192 [ideas](pools/ideas.tsv) cover 24 topics from local inference to reproducible testing. They are possibilities inspired by engineering work, not product claims. The name snapshot is unaware of live reservations. Check actual availability before adopting a name.
+
+Use `draw [idea-filter] [idea-offset] [name-filter] [name-offset]`. Omit offsets for random exploration. Supply both for reproducible selection. Offsets wrap independently. Use a quoted '*' for any value. Filters match case-sensitive substrings, with exact names preferred. A miss returns a dash. The standalone names and ideas commands take one filter and one offset.
+
+**Find** accepts a short or qualified name and an optional trusted inventory TSV path. **Serve** takes an optional TSV path and accepts one UTF-8 name per line on stdin (256 bytes maximum). It caches the index for the process lifetime. Output is a space-separated list of file:line locations. A trailing + indicates omitted matches. A dash means no indexed match. Restart after refreshing the TSV. Confirm hits against the current source, especially after edits. Use plain paths without whitespace and the seven-column registry/std.tsv layout. The index includes private declarations. A location does not imply a callable public API.
+
+[Benchmark and counterexamples](bench/README.md)
+
+---
+
+## Legacy local registry (Python and SQLite)
+
+The previous agent protocol below remains separate. It manages claims and its original vocabulary includes purpose hints. Draw Blood reads neither those hints nor the legacy database.
+
+
 An English vocabulary and local function registry for [blood.work](https://github.com/Minder-Werk/blood.work). Look for reusable work before reserving a new name.
 
 ## Start

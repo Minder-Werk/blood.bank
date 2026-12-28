@@ -1,0 +1,192 @@
+context	Return only changed signatures since the last agent checkpoint
+context	Collapse repeated tool results into stable references
+context	Budget context by measured marginal task accuracy
+context	Recover omitted constraints after summarization
+context	Detect stale file references before reusing a handoff
+context	Compare terse and full answers on the same held-out task
+context	Rank cached snippets by relevance per byte
+context	Exclude user-specific facts from a shared prompt cache
+registry	Return the narrowest unambiguous function path
+registry	Separate borrowed views from cloned values in search
+registry	Find same-name methods with different effects
+registry	Detect shadowed names after a package update
+registry	Trace a symbol through a namespace rename
+registry	Reject stale line numbers after a source edit
+registry	Map a failed lookup to a vocabulary gap
+registry	Suggest a predicate only for a boolean return
+cache	Invalidate entries when a dependency changes
+cache	Reuse a negative result only within one snapshot
+cache	Evict the least useful prefix under memory pressure
+cache	Share immutable context blocks across compatible sessions
+cache	Measure prompt reuse after tool schema changes
+cache	Account for cache misses caused by reordered metadata
+cache	Isolate cache entries by tenant and revision
+cache	Coalesce simultaneous requests for the same key
+inference	Split time to first token into queue, prefill and decode
+inference	Route short classification tasks to a local CPU
+inference	Compare speculative draft acceptance across prompt lengths
+inference	Measure decoder drift under identical settings
+inference	Estimate memory headroom before extending a context
+inference	Check tokenizer parity before continuing across engines
+inference	Compare streamed and batched output for a fixed seed
+inference	Detect silent fallback to a paid provider
+learning	Hold out compositions while training individual skills
+learning	Swap learned weights between task worlds as a negative control
+learning	Test whether relabeling states changes accuracy
+learning	Check retention after sequential updates
+learning	Score a composition with no intermediate labels
+learning	Detect an answer shortcut in an evaluation harness
+learning	Separate adaptation from memorization with fresh permutations
+learning	Measure how many updates recover a forgotten skill
+training	Compare gradients against a finite difference estimate
+training	Freeze one adapter and measure transfer to another task
+training	Record optimizer state at a reversible checkpoint
+training	Bound update magnitude after an outlier batch
+training	Compare scalar and fused softmax on extreme inputs
+training	Match seeds across competing training schedules
+training	Detect overlap between generated train and evaluation tasks
+training	Summarize failure clusters by transition depth
+verification	Replay a minimal counterexample from a saved seed
+verification	Compare scalar and vectorized kernels under one tolerance
+verification	Reject a result if its reference changed during testing
+verification	Commit a prediction before revealing the expected result
+verification	Replicate a candidate before promotion
+verification	Separate sampled passes from exhaustive proofs
+verification	Test whether a deliberately wrong implementation is rejected
+verification	Exclude cached test runs from fresh execution counts
+agents	Expire an abandoned claim without losing its history
+agents	Reject stale receipts after reassignment
+agents	Detect two aliases for the same reviewer
+agents	Reconcile competing plans against a shared constraint
+agents	Bound the depth of peer wake requests
+agents	Route one acknowledgement per request
+agents	Resume interrupted work without repeating a side effect
+agents	Keep independent reviews blind until both are committed
+runtime	Drain active calls before swapping a module
+runtime	Verify rollback after a failed health check
+runtime	Pin dependency versions for an in-flight session
+runtime	Predict the next safe maintenance window
+runtime	Check compatibility before resuming serialized state
+runtime	Refuse a stale client after an incompatible protocol change
+runtime	Track queue pressure by request class
+runtime	Move a background job away from an overloaded worker
+release	Rebuild the public tree from a reviewed file list
+release	Compare standalone and integrated module outputs
+release	Check that a release contains every required notice
+release	Detect private history in a candidate export
+release	Reject a dependency with a missing revision
+release	Match a release report to the exact tested commit
+release	Separate runner wait time from compute time
+release	Find the smallest rerun set after a documentation edit
+media	Align word timestamps across overlapping audio chunks
+media	Measure latency from end of speech to first response
+media	Detect repeated phrases near transcript boundaries
+media	Preserve speaker turns during transcript compression
+media	Cancel synthesis when the user interrupts
+media	Sample scene changes without decoding every frame
+media	Route uncertain text recognition to a second pass
+media	Compare local transcription quality by accent
+observability	Distinguish a lost heartbeat from clock skew
+observability	Show the earliest blocker in a dependency graph
+observability	Group repeated errors without losing their first occurrence
+observability	Separate throttling from a software slowdown
+observability	Compare node memory totals against installed capacity
+observability	Detect missing spans in a request trace
+observability	Flag a stalled queue despite a healthy process
+observability	Rank blocked jobs by the work they would unblock
+dispatch	Estimate whether waiting for a local worker beats immediate remote execution
+dispatch	Reserve a short lane for interactive requests
+dispatch	Consolidate low priority tasks into a deferred batch
+dispatch	Reject a route without the required capability
+dispatch	Choose a worker using recent service time per task class
+dispatch	Recover from a worker disappearing between claim and start
+dispatch	Keep a deadline when moving work between queues
+dispatch	Avoid assigning a review to the original author
+determinism	Canonicalize object field order before comparison
+determinism	Distinguish negative zero from zero in numeric fixtures
+determinism	Record clock reads for deterministic replay
+determinism	Replay message delivery in every order for a tiny fixture
+determinism	Compare results before and after a compiler change
+determinism	Isolate a race using a fixed event schedule
+determinism	Verify stable sorting when scores tie
+determinism	Locate the first diverging state between two runs
+storage	Restore a checkpoint from immutable chunks
+storage	Detect a partial append after interruption
+storage	Reconstruct a materialized view from a journal
+storage	Reconcile two versions of an offline ledger
+storage	Compare memory mapped reads with streamed parsing
+storage	Stop a snapshot when the underlying revision changes
+storage	Check retention boundaries before pruning a cache
+storage	Preserve a previous snapshot during an atomic switch
+compiler	Compare native and VM outcomes on the same fixtures
+compiler	Check that a borrowed slice survives no longer than its owner
+compiler	Detect an unexpected new effect in a public signature
+compiler	Track peak memory by compilation phase
+compiler	Measure incremental invalidation after editing one helper
+compiler	Compare two generated interfaces for compatibility
+compiler	Check a package outside its parent workspace
+compiler	Detect missing source files in an offline build
+bench	Measure the break-even point for a resident index
+bench	Separate filesystem cache warmth from process reuse
+bench	Compare exact and fuzzy search at equal recall
+bench	Report the cost of rebuilding an index after one edit
+bench	Measure bytes per correct answer across query types
+bench	Count ambiguous results that require a second request
+bench	Detect a false speedup caused by truncated answers
+bench	Estimate confidence intervals over independent runs
+review	Remove author hints from a review packet
+review	Check whether two reviewers used the same evidence
+review	Compare a proposed correction against a frozen baseline
+review	Find a case where a weaker guard still passes
+review	Reproduce a finding in an independent workspace
+review	Track how often an accepted fix reopens a defect
+review	Detect a mismatch between review scope and changed files
+review	Prioritize disagreements that affect observable behavior
+voice	Distinguish a pause from the end of a spoken turn
+voice	Apply a pronunciation dictionary to technical names
+voice	Compare speech onset with the first rendered subtitle
+voice	Suppress duplicate segments after reconnecting a stream
+voice	Estimate word confidence near a speaker change
+voice	Retain original timestamps when correcting dictated terms
+voice	Pause narration while a higher priority alert is spoken
+voice	Select a shorter spoken summary for a long tool result
+mesh	Merge capability announcements from independent nodes
+mesh	Restore a peer session after a short network interruption
+mesh	Expire obsolete routing advertisements
+mesh	Estimate link throughput from completed transfers
+mesh	Distribute read-only replicas by observed demand
+mesh	Prevent duplicate execution after a delayed acknowledgement
+mesh	Measure cross-device clock offset before comparing events
+mesh	Keep private metadata out of shared discovery results
+memory	Find the longest reusable prefix after a context edit
+memory	Track memory fragmentation by allocation class
+memory	Release idle buffers without evicting active context
+memory	Measure host transfer time per cached block
+memory	Check a tensor layout before reusing a memory region
+memory	Bound peak memory during adapter replacement
+memory	Estimate the cost of reviving an evicted session
+memory	Compare compressed and original state on held-out continuations
+planning	Split a task at a dependency boundary
+planning	Keep an exploratory task off the critical execution path
+planning	Detect a circular wait between owners
+planning	Group related approvals by reversible scope
+planning	Estimate work lost when interrupting a long trial
+planning	Surface the next action with no outstanding prerequisite
+planning	Recalculate priorities after a failed dependency
+planning	Track the difference between claimed and verified progress
+safety	Require a fresh confirmation when an action changes scope
+safety	Detect stale approval references in a copied plan
+safety	Check that a simulated tool cannot produce a real side effect
+safety	Filter sensitive fields from a diagnostic report
+safety	Verify isolation between two synthetic tenants
+safety	Keep untrusted text separate from executable instructions
+safety	Record the exact input used in a policy decision
+safety	Reject a success report without an observable outcome
+composition	Find compatible inputs and outputs across two skills
+composition	Rank skill chains by accumulated uncertainty
+composition	Measure transfer after reversing operation order
+composition	Hold out one pair of familiar operations during training
+composition	Compare a learned plan with an exhaustive small-world oracle
+composition	Identify the first failed step in a composed task
+composition	Test a learned skill under a new representation
+composition	Distinguish a memorized sequence from reusable transitions
