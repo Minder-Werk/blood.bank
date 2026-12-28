@@ -1,4 +1,5 @@
-"""Blood Bank v2. Local catalog and JSON Lines agent protocol."""
+"""Blood Bank v3. Local catalog and JSON Lines agent protocol."""
+import registry
 import argparse
 import hashlib
 import json
@@ -22,8 +23,9 @@ def connect(path=None, build=False):
     db.execute('PRAGMA foreign_keys=ON')
     if build or not path:
         db.executescript(SEED.read_text(encoding='utf8'))
-    if db.execute('PRAGMA user_version').fetchone()[0] != 2:
-        raise ValueError('Expected v2. Build a fresh database and retain the original.')
+        registry.install(db)
+    if db.execute('PRAGMA user_version').fetchone()[0] != 3:
+        raise ValueError('Expected v3. Build a fresh database and retain the original.')
     return db
 
 
@@ -58,6 +60,10 @@ def handle(db, request):
     if not isinstance(request, dict):
         raise ValueError('expected object')
     op = required(request, 'op', 16)
+    if op == 'resolve':
+        return registry.resolve(db,required(request,'query',200),request.get('known'))
+    if op in ('detail','rule','suggest'):
+        return registry.query(db,op,required(request,'query',200))
     if op == 'search':
         return search(db, required(request, 'query', 120), 'function')
     if op == 'lookup':
@@ -93,6 +99,8 @@ def handle(db, request):
         db.execute("""UPDATE claims SET status='expired',receipt_hash=NULL
                       WHERE status='claimed' AND expires<=?""", (now,))
         if op == 'claim':
+            if db.execute('SELECT 1 FROM observed WHERE path=?',(path,)).fetchone():
+                raise ValueError('path already exists in source')
             description = required(request, 'description')
             if status(db,path)['status'] != 'available':
                 raise ValueError('path unavailable')
@@ -131,10 +139,15 @@ def main():
     group.add_argument('--db', type=Path)
     parser.add_argument('--serve', action='store_true')
     parser.add_argument('--ready', action='store_true')
+    parser.add_argument('--inventory',type=Path,action='append',default=[])
     args = parser.parse_args()
+    if args.inventory and not args.build:
+        parser.error('use --inventory with --build')
     if args.serve and not args.db:
         parser.error('--serve requires --db')
     db = connect(args.build or args.db, bool(args.build))
+    for filename in args.inventory:
+        registry.ingest(db,filename)
     if args.serve:
         for line in sys.stdin:
             try:

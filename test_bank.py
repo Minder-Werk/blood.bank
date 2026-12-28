@@ -7,6 +7,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from registry.test import RegistryTests
 
 from bank import connect, handle
 

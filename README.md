@@ -51,10 +51,42 @@ Catalog symbols are stable lookup keys. Use the vocabulary view's function_name 
 
 This is a trusted local prototype. Agent labels are self-reported. Receipts protect API operations, while a process with file access can modify the database directly. Keep the database on a local disk, restrict access and never commit receipts or live data. There is no network listener, independent identity verification or cross-host coordination. A registration records a declaration. It does not prove that the source exists, compiles or passes tests.
 
-Version 2 changes the schema. Build a fresh file. Retain any v1 database and review its bindings before manually importing them with descriptions, signatures and source references. Building never overwrites a file. Separate databases do not coordinate claims.
+Version 3 changes the schema. Build a fresh file. Retain any earlier database and review its bindings before manually importing them with descriptions, signatures and source references. Building never overwrites a file. Separate databases do not coordinate claims.
 
 ## Evidence boundary
 
 Every claim and registration returns `evidence: "unverified"`. Two descriptions can be identical. Paths are exclusive, behavior is not. A successful claim gives no guarantee about which concurrent agent wins.
 
 For a reproducible contract, record the exact revision and toolchain, compiler-reported signature, ownership and effects, units, fixtures, seed and replay evidence. Keep sampled checks separate from proofs. Use Blood's existing verification tools. Never grant a passing verdict from an agent declaration alone.
+
+## Source inventory (v3)
+
+Start with `resolve` on an exact path or a short name. The indexed SQLite snapshot is the local cache. No model or network call is required. Keep the process open, store details by record ID and send a known ID on later exact requests.
+
+```jsonl
+{"op":"resolve","query":"std.Map.get_view"}
+{"op":"resolve","query":"std.Map.get_view","known":"cf4f2ddbd6d97182"}
+{"op":"detail","query":"cf4f2ddbd6d97182"}
+{"op":"rule","query":"What goes in a name"}
+{"op":"suggest","query":"heartbeat"}
+```
+
+Resolve returns up to three [path, ID prefix, visibility] rows within 320 serialized result bytes. Null indicates an unchanged single hit. An empty list means no hit. Detail requires an unambiguous prefix. Private declarations are for discovery only. No behavioral equivalence is inferred.
+
+* lexicon stores the introductory section and six topics from [Blood naming](https://github.com/anomalyco/blood/blob/6dd66d6154a1513bfb869f224e97d36e70cdfd83/docs/guide/naming.md).
+* observed stores 1,820 static declarations in 102 selected std files at that revision. See registry/LICENSE.upstream. This is a partial index. No compiler or build confirmation is implied.
+* proposals excludes observed short names and live claims or registrations. This conservative filter is scoped to the loaded snapshot. The same short name may still be reused under another namespace. Legacy search covers the entire vocabulary.
+* history records agent declarations separately. Use lookup for active claims and registrations.
+
+The five internal modules are line (source extraction), type (declared effects), proof (record fingerprint only), guard (response budget) and test (regressions). All share this release. No external submodule checkout is required.
+
+### Refresh locally
+
+Run from the bank checkout. Use a clean, trusted revision and capture each source project separately. Check that the project and revision you supply describe the files on disk. A revision label is not independently attested.
+
+```sh
+python3 registry/line.py /path/to/checkout project_name FULL_COMMIT_SHA > /private/project.tsv
+python3 bank.py --build /private/new.sqlite --inventory /private/project.tsv
+```
+
+Repeat --inventory for multiple projects. Existing project IDs are replaced in the new build. Rebuild with the same seed and inventories for stable IDs. Retain the previous database and reconcile live claims separately before switching. Never commit private inventories. The scanner recognizes line-leading fn, pub fn and priv fn declarations and common multiline signatures. Attributes on the same line, nested declarations, macros and unusual grammar can require compiler inspection. Unknown contracts, test results and units are not fabricated.
